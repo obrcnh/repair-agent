@@ -11,6 +11,7 @@ test("verifyRepair requires a passing test after the last write", () => {
   assert.equal(verifyRepair(bash("ls", false)).ok, false)
   assert.equal(verifyRepair(bash("npm test", true)).ok, true)
   assert.equal(verifyRepair([...bash("npm test", true), ...write("a.js")]).ok, false)
+  assert.equal(verifyRepair([...bash("npm test", true), ...edited("ledger.js")]).ok, false)
   assert.match(verifyRepair([...bash("npm test", true), ...write("a.js")]).output, /又写过文件/)
   assert.equal(verifyRepair([...bash("npm test", false), ...write("a.js"), ...bash("npm test", true, 2)]).ok, true)
   assert.equal(verifyRepair(bash("node --test src/add.test.js", true)).ok, true)
@@ -36,6 +37,21 @@ function bash(command: string, ok: boolean, step = 1): AgentEvent[] {
       ok,
       exitCode: ok ? 0 : 1,
       output: ok ? "pass" : "fail"
+    }
+  ]
+}
+
+function edited(filePath: string): AgentEvent[] {
+  return [
+    {
+      type: "execution.finished",
+      runId: "r",
+      step: 4,
+      intentId: "edit-1",
+      name: "edit_file",
+      ok: true,
+      exitCode: null,
+      output: `edited ${filePath}`
     }
   ]
 }

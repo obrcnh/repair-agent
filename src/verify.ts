@@ -19,7 +19,9 @@ export function verifyRepair(events: AgentEvent[]): { ok: boolean; output: strin
       const command = commands.get(event.intentId)
       if (command !== undefined && isTestCommand(command)) lastTest = { index, ok: event.ok }
     }
-    if (event.type === "execution.finished" && event.name === "write_file" && event.ok) lastWrite = index
+    if (event.type === "execution.finished" && (event.name === "write_file" || event.name === "edit_file") && event.ok) {
+      lastWrite = index
+    }
   })
 
   if (lastTest === undefined) return { ok: false, output: NO_TEST }

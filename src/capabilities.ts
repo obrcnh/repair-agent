@@ -2,11 +2,15 @@ import type { ToolRegistry } from "./registry.js"
 import type { AgentEvent, ToolDefinition } from "./types.js"
 
 const BASE_TOOLS = ["read_file", "grep", "bash"]
-const WRITE_TOOL = "write_file"
+const WRITE_TOOLS = ["edit_file", "write_file"]
 
 export function visibleToolNames(events: AgentEvent[], registry: ToolRegistry): string[] {
   const names = BASE_TOOLS.filter((name) => registry.get(name) !== undefined)
-  if (failedTestRan(events) && registry.get(WRITE_TOOL) !== undefined) names.push(WRITE_TOOL)
+  if (failedTestRan(events)) {
+    for (const name of WRITE_TOOLS) {
+      if (registry.get(name) !== undefined) names.push(name)
+    }
+  }
   return names
 }
 

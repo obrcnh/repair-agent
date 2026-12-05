@@ -2,7 +2,27 @@ import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import path from "node:path"
 import test from "node:test"
+import { projectToolOutput } from "../src/context.js"
 import { createOpenAICompatibleProvider } from "../src/provider.js"
+
+test("the ledger example fails with a long diagnostic", () => {
+  const env = { ...process.env }
+  delete env.NODE_TEST_CONTEXT
+  delete env.NODE_CHANNEL_FD
+  const result = spawnSync("node", ["--test", "src/ledger.test.js"], {
+    cwd: path.join(process.cwd(), "examples", "buggy-ledger"),
+    encoding: "utf8",
+    env
+  })
+  const output = `${result.stdout}\n${result.stderr}`
+  assert.notEqual(result.status, 0)
+  assert.ok(output.length > 8_000)
+  const projected = projectToolOutput({ name: "bash", input: { command: "npm test" }, output })
+  assert.equal(projected.truncated, true)
+  assert.ok(projected.text.length <= 8_000)
+  assert.match(projected.text, /AssertionError/)
+  assert.equal(projected.text.includes("row 0100"), false)
+})
 
 test("the example adder fails its test", () => {
   const env = { ...process.env }

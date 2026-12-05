@@ -6,6 +6,12 @@ import type { AgentEvent, Tool } from "../src/types.js"
 
 const registry = createRegistry(["read_file", "grep", "bash", "write_file"].map((name) => tool(name)))
 
+test("edit_file appears with write_file after a failed test", () => {
+  const both = createRegistry(["read_file", "grep", "bash", "edit_file", "write_file"].map((name) => tool(name)))
+  assert.deepEqual(visibleToolNames([], both), ["read_file", "grep", "bash"])
+  assert.deepEqual(visibleToolNames(bashRun("npm test", false), both), ["read_file", "grep", "bash", "edit_file", "write_file"])
+})
+
 test("write_file is hidden until a test command has failed", () => {
   assert.deepEqual(visibleToolNames([], registry), ["read_file", "grep", "bash"])
   assert.deepEqual(visibleToolNames(bashRun("ls missing", false), registry), ["read_file", "grep", "bash"])
@@ -63,7 +69,7 @@ test("a proposed write uses the visible set from before that step", () => {
 })
 
 function tool(name: string): Tool {
-  const risk = name === "write_file" ? "write" : name === "bash" ? "exec" : "read"
+  const risk = name === "write_file" || name === "edit_file" ? "write" : name === "bash" ? "exec" : "read"
   return {
     name,
     description: name,

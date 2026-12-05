@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs"
 import path from "node:path"
-import { truncateOutput } from "./context.js"
+import { projectToolOutput } from "./context.js"
 import type { ToolRegistry } from "./registry.js"
 import type { AgentEvent, ToolResult } from "./types.js"
 
@@ -117,7 +117,12 @@ export function emitObservation(options: {
   artifactDir?: string
   emit: (event: AgentEvent) => void
 }): void {
-  const truncated = truncateOutput(options.output, options.outputLimit)
+  const truncated = projectToolOutput({
+    name: options.intent.name,
+    input: options.intent.input,
+    output: options.output,
+    limit: options.outputLimit
+  })
   let artifactPath: string | undefined
   if (truncated.truncated && options.artifactDir !== undefined) {
     mkdirSync(options.artifactDir, { recursive: true })
