@@ -1,0 +1,11 @@
+node_modules/
+dist/
+runs/
+.env
+**/.tmp/
+.npm/
+
+.cursor/
+.multica/
+AGENTS.md
+description.md
